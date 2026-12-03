@@ -1,0 +1,42 @@
+name: Draw Fight (Goku vs Moro)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install tools
+        run: |
+          pip install pillow numpy
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Draw frames
+        run: python fight2.py 0 240
+      - name: Make sound effects
+        run: python make_sfx.py
+      - name: Encode video
+        run: |
+          mkdir -p outputs
+          ffmpeg -y -loglevel error -framerate 24 -i frames2/f_%04d.png -i sfx.wav \
+            -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest \
+            -movflags +faststart outputs/goku_vs_moro_drawn_v2.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goku-vs-moro-drawn
+          path: outputs/goku_vs_moro_drawn_v2.mp4
+      - name: Commit video
+        run: |
+          git config user.name "fight-bot"
+          git config user.email "fight-bot@users.noreply.github.com"
+          git add outputs/goku_vs_moro_drawn_v2.mp4
+          git commit -m "Drawn Goku vs Moro fight video" || echo "nothing to commit"
+          git push
