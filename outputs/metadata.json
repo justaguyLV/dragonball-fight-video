@@ -1,0 +1,11 @@
+{
+  "model": "hakurei/waifu-diffusion",
+  "steps": 20,
+  "guidance": 8.5,
+  "width": 512,
+  "height": 512,
+  "fps": 12,
+  "seed": 1042100708,
+  "frames": 29,
+  "scenes": 8
+}
